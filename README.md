@@ -29,30 +29,6 @@ A network capture was collected from a honeypot after a successful compromise. Y
 
 ---
 
-# Lab Files
-
-The challenge provides a compressed archive containing a packet capture.
-
-```
-HoneyBOT.zip
-```
-
-Password:
-
-```
-cyberdefenders.org
-```
-
-After extracting the archive we obtain:
-
-```
-capture.pcap
-```
-
-*(Filename may differ depending on the challenge version.)*
-
----
-
 # Tools Used
 
 During this investigation I used the following tools:
@@ -63,23 +39,6 @@ During this investigation I used the following tools:
 - scdbg
 - IP Lookup
 - Windows Command Prompt
-
----
-
-# Investigation Methodology
-
-Rather than jumping directly into the malware, we'll follow the attack chronologically.
-
-The investigation process consists of:
-
-1. Identify both attacker and victim.
-2. Analyze TCP conversations.
-3. Determine exploited vulnerability.
-4. Identify downloaded malware.
-5. Analyze shellcode.
-6. Extract Indicators of Compromise.
-
-This approach helps reconstruct the intrusion exactly as it happened.
 
 ---
 
@@ -236,21 +195,6 @@ These sessions represent different stages of the intrusion, including exploitati
 ```
 5
 ```
-
----
-
-# Progress So Far
-
-At this point we have established the basic facts of the intrusion:
-
-| Item | Value |
-|------|------|
-| Attacker IP | 98.114.205.102 |
-| Victim IP | 192.150.11.111 |
-| Country | US |
-| TCP Sessions | 5 |
-
-The next step is to reconstruct the attack timeline, determine how long the intrusion lasted, identify the exploited vulnerability, and analyze how the attacker delivered the malware.
 
 ---
 
@@ -453,21 +397,6 @@ FTP
 
 ---
 
-# Attack Timeline (So Far)
-
-| Step | Description |
-|------|-------------|
-| 1 | Attacker connects to victim |
-| 2 | SMB exploit is launched |
-| 3 | CVE-2003-0533 is successfully exploited |
-| 4 | Shellcode executes on the victim |
-| 5 | Victim opens an FTP connection to the attacker's server |
-| 6 | Malware download begins |
-
-At this stage, we know **how the attacker gained access** and **how the second-stage payload was delivered**. In the next section, we'll extract the downloaded malware, identify its filename, determine the attacker's FTP server port, and investigate the malware using VirusTotal.
-
----
-
 # Question 9
 
 ## What is the name of the downloaded malware?
@@ -592,43 +521,6 @@ Reviewing the report shows that the malware was **first submitted** on:
 ```text
 2007-06-27
 ```
-
----
-
-# Investigation Progress
-
-At this stage, we have reconstructed nearly the entire intrusion:
-
-| Stage | Status |
-|--------|--------|
-| Attacker identified | ✅ |
-| Victim identified | ✅ |
-| Attack duration determined | ✅ |
-| Exploited vulnerability identified | ✅ |
-| Exploit protocol identified | ✅ |
-| Malware delivery protocol identified | ✅ |
-| Downloaded malware recovered | ✅ |
-| FTP server port identified | ✅ |
-| Threat intelligence collected | ✅ |
-
-The remaining questions focus on the **shellcode** itself. We'll use **scdbg** to emulate its execution, recover the XOR encoding key, identify the bind shell port, and understand how the shellcode locates critical Windows APIs during execution.
-
----
-
-# What's Next?
-
-In the final section, we'll perform shellcode analysis to answer:
-
-- **Q12:** XOR encoding key
-- **Q13:** Bind shell port
-- **Q14:** Windows DLL queried to locate shellcode in memory
-
-We'll also conclude the investigation with:
-
-- Complete attack timeline
-- Indicators of Compromise (IOCs)
-- MITRE ATT&CK mapping
-- Key takeaways
 
 ---
 
@@ -774,78 +666,6 @@ kernel32.dll
 
 ---
 
-# Attack Timeline
-
-The complete attack sequence reconstructed from the packet capture is shown below.
-
-| Time | Activity |
-|------|----------|
-| T0 | Attacker initiates SMB connection to the victim |
-| T1 | Exploit targeting **CVE-2003-0533** is delivered |
-| T2 | Shellcode is executed in memory |
-| T3 | Shellcode launches the Windows FTP client |
-| T4 | Victim connects to the attacker's FTP server (Port 8884) |
-| T5 | `ssms.exe` is downloaded |
-| T6 | Shellcode opens a bind shell on port **1957** |
-| T7 | Attacker gains persistent remote access |
-
----
-
-# Indicators of Compromise (IOCs)
-
-## Network Indicators
-
-| Indicator | Value |
-|-----------|-------|
-| Attacker IP | `98.114.205.102` |
-| Victim IP | `192.150.11.111` |
-| FTP Port | `8884` |
-| Bind Shell Port | `1957` |
-| Protocols | SMB, FTP |
-
----
-
-## Malware Indicators
-
-| Indicator | Value |
-|-----------|-------|
-| Malware Name | `ssms.exe` |
-| Exploit | `CVE-2003-0533` |
-| Encoding Key | `0x99` |
-| First Seen (VirusTotal) | `2007-06-27` |
-
----
-
-# MITRE ATT&CK Mapping
-
-| Tactic | Technique |
-|---------|-----------|
-| **Initial Access** | Exploit Public-Facing Application (T1190) |
-| **Execution** | Command and Scripting Interpreter |
-| **Privilege Escalation** | Exploitation for Privilege Escalation |
-| **Defense Evasion** | Obfuscated/Compressed Files and Information |
-| **Command and Control** | Non-Standard Port |
-| **Command and Control** | Ingress Tool Transfer |
-| **Command and Control** | Bind Shell |
-
----
-
-# Key Takeaways
-
-This investigation demonstrates how a full intrusion can be reconstructed using only network traffic and basic malware analysis techniques.
-
-Some of the most important lessons from this lab include:
-
-- Identifying attackers and victims through endpoint analysis.
-- Reconstructing attack timelines using packet timestamps.
-- Detecting SMB exploitation attempts.
-- Recovering malware transferred over FTP.
-- Using VirusTotal for threat intelligence enrichment.
-- Emulating shellcode safely with **scdbg**.
-- Extracting valuable Indicators of Compromise for future detection.
-
----
-
 # Conclusion
 
 The **HoneyBOT** lab provides an excellent introduction to network forensics by combining packet analysis, exploit identification, malware extraction, and shellcode emulation into a single investigation.
@@ -855,27 +675,6 @@ Starting with a simple PCAP file, we successfully reconstructed the complete int
 This challenge highlights the importance of correlating network evidence with malware analysis to fully understand an attacker's tactics, techniques, and procedures (TTPs). By following a structured investigative methodology, defenders can transform raw packet captures into meaningful intelligence that supports incident response and threat hunting.
 
 Thank you for reading! If you found this write-up helpful, feel free to share it or connect with me for more CyberDefenders and DFIR write-ups.
-
----
-
-## Final Answers
-
-| Question | Answer |
-|----------|--------|
-| Q1 | 98.114.205.102 |
-| Q2 | 192.150.11.111 |
-| Q3 | US |
-| Q4 | 5 |
-| Q5 | 16 |
-| Q6 | CVE-2003-0533 |
-| Q7 | SMB |
-| Q8 | FTP |
-| Q9 | ssms.exe |
-| Q10 | 8884 |
-| Q11 | 2007-06-27 |
-| Q12 | 0x99 |
-| Q13 | 1957 |
-| Q14 | kernel32.dll |
 
 ---
 **Author:** *Abdulrahman Atef*  
