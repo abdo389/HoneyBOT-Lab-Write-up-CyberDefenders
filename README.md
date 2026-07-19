@@ -878,6 +878,6 @@ Thank you for reading! If you found this write-up helpful, feel free to share it
 | Q14 | kernel32.dll |
 
 ---
-**Author:** *Your Name*  
+**Author:** *Abdulrahman Atef*  
 **Platform:** CyberDefenders  
 **Category:** Network Forensics
